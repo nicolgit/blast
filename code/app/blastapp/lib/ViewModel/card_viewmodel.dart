@@ -4,7 +4,10 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:blastapp/blast_router.dart';
 import 'package:blastmodel/blastattribute.dart';
+import 'package:blastmodel/blastattributetype.dart';
 import 'package:blastmodel/blastcard.dart';
+import 'package:blastmodel/blastfeaturedcontent.dart';
+import 'package:blastmodel/blastfeaturedcontentstyle.dart';
 import 'package:blastmodel/currentfile_service.dart';
 import 'package:blastmodel/settings_service.dart';
 import 'package:flutter/material.dart';
@@ -82,6 +85,85 @@ class CardViewModel extends ChangeNotifier {
     _notifySafely();
   }
 
+  String? get featuredRowName {
+    final rows = currentCard.featured?.rows;
+    return rows == null || rows.isEmpty ? null : rows.first;
+  }
+
+  BlastAttribute? get featuredAttribute {
+    final name = featuredRowName;
+    if (name == null || name.trim().isEmpty) return null;
+    for (final row in currentCard.rows) {
+      if (row.name == name) return row;
+    }
+    return null;
+  }
+
+  bool _canFeature(BlastAttribute row) =>
+      row.type == BlastAttributeType.typeString ||
+      row.type == BlastAttributeType.typeURL;
+
+  List<String> get featuredRowNames => currentCard.rows
+      .where((row) => row.name.trim().isNotEmpty && _canFeature(row))
+      .map((row) => row.name)
+      .toSet()
+      .toList();
+
+  String? get featuredError {
+    if (featuredRowName == null || featuredRowName!.trim().isEmpty) {
+      return 'Select a field for featured content.';
+    }
+    final row = featuredAttribute;
+    if (row == null) return 'The featured field no longer exists.';
+    if (!_canFeature(row)) {
+      return 'Only text and URL fields can be featured.';
+    }
+    if (row.value.isEmpty) return 'The featured field is empty.';
+    return null;
+  }
+
+  void updateFeaturedVisible(bool visible) {
+    if ((currentCard.featured?.visible == true) == visible) return;
+    final featured = currentCard.featured ??= BlastFeaturedContent();
+    if (visible) featured.style ??= BlastFeaturedContentStyle.qrcode;
+    featured.visible = visible;
+    _blastDocumentChanged();
+    _notifySafely();
+  }
+
+  void updateFeaturedStyle(BlastFeaturedContentStyle style) {
+    if (currentCard.featured?.style == style) return;
+    (currentCard.featured ??= BlastFeaturedContent()).style = style;
+    _blastDocumentChanged();
+    _notifySafely();
+  }
+
+  void updateFeaturedRow(String name) {
+    if (featuredRowName == name) return;
+    final featured = currentCard.featured ??= BlastFeaturedContent();
+    final rows = featured.rows ??= [];
+    if (rows.isEmpty) {
+      rows.add(name);
+    } else {
+      rows[0] = name;
+    }
+    _blastDocumentChanged();
+    _notifySafely();
+  }
+
+  void featuredContentRendered() {
+    final featured = currentCard.featured;
+    if (_isDisposed ||
+        editMode ||
+        featured?.visible != true ||
+        featured?.style == null ||
+        featured?.style == BlastFeaturedContentStyle.off ||
+        featuredError != null) {
+      return;
+    }
+    _markCardAsUsed();
+  }
+
   void updateTitle(String value) {
     if (value != currentCard.title) {
       currentCard.title = value;
@@ -145,13 +227,28 @@ class CardViewModel extends ChangeNotifier {
     _notifySafely();
   }
 
-  void updateAttributeName(BlastAttribute attribute, String newName) {
+  void updateAttributeName(BlastAttribute attribute, String newName,
+      {bool? wasFeaturedRow}) {
+    final updateReference =
+        wasFeaturedRow ?? identical(featuredAttribute, attribute);
     attribute.name = newName;
+    if (updateReference) {
+      currentCard.featured!.rows![0] = newName;
+    }
     _blastDocumentChanged();
     _notifySafely();
   }
 
   void deleteAttribute(BlastAttribute attribute) {
+    if (identical(featuredAttribute, attribute)) {
+      final rows = currentCard.featured!.rows!;
+      if (rows.length == 1) {
+        rows.clear();
+      } else {
+        // Do not promote a future reference into the active slot.
+        rows[0] = '';
+      }
+    }
     currentCard.rows.remove(attribute);
     showPasswordRow = List.filled(currentCard.rows.length, false);
     _blastDocumentChanged();

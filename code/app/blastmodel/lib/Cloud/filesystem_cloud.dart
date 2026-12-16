@@ -7,6 +7,9 @@ import 'package:path_provider/path_provider.dart';
 
 class FileSystemCloud extends Cloud {
   @override
+  bool get hasCloudPicker => false;
+
+  @override
   String get id => "LOCAL";
   @override
   String get name => 'local file system';

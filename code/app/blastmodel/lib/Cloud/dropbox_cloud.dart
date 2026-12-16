@@ -11,6 +11,9 @@ import 'package:blastmodel/specific/blastoauth/blastoauth_stub.dart'
     if (dart.library.html) 'package:blastmodel/specific/blastoauth/blastoauth_web.dart';
 
 class DropboxCloud extends Cloud {
+  @override
+  bool get hasCloudPicker => false;
+
   late BlastOAuth _oauth;
 
   DropboxCloud({BlastOAuth? oauth}) {
@@ -361,6 +364,9 @@ class DropboxCloud extends Cloud {
 
 class DropboxFolderCloud extends DropboxCloud {
   DropboxFolderCloud({super.oauth});
+
+  @override
+  bool get hasCloudPicker => false;
 
   @override
   String get id => "DROPBOXFOLDER";

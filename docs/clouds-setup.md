@@ -1,5 +1,45 @@
 These are the instructions for setting up cloud connections.
 
+# Google Drive setup (integration in progress)
+
+The Google Drive provider is not yet available in Blast's storage picker.
+The following Google Cloud configuration is required for the planned
+limited-access integration; creating it does not by itself enable the provider.
+Google Drive is intended to use Google Picker instead of Blast's folder
+browser. Its file and folder picker methods are not yet implemented.
+
+1. Create a project in [Google Cloud](https://console.cloud.google.com/).
+2. Enable both the Google Drive API and the Google Picker API.
+3. Configure the OAuth consent screen in **Google Auth platform**, including
+   the application information, audience and test users as appropriate.
+4. Configure the `https://www.googleapis.com/auth/drive.file` scope. This
+   provides access to files created by or explicitly selected for Blast,
+   not all files in the user's Drive. A folder grant must not be assumed to
+   grant access to every file inside it.
+5. Create OAuth client IDs for the platforms being distributed:
+   - Web application: configure authorized JavaScript origins for each web
+     deployment and local development origin.
+   - Desktop app: use the supported native OAuth redirect for the application.
+   - Android: register the application package name and signing certificate
+     SHA-1 fingerprints for the builds that will be tested or distributed.
+   - iOS: register the application bundle ID and configure the native
+     authorization callback for the client.
+   - macOS: configure the client and callback appropriate to the native
+     authorization implementation.
+6. For the web Picker, create an API key restricted to the Google Picker API
+   and to the relevant website origins, including `https://docs.google.com/*`
+   as required by Google's Picker documentation. Note the project number,
+   used as the Picker app ID.
+7. Check Google's consent-screen publishing, test-user and verification
+   requirements before distributing the app. Do not commit credentials or
+   user tokens to the repository.
+
+Google requires different authorization flows on web, desktop and mobile;
+the existing Blast callback is not a substitute for configuring them. See
+[Drive scopes](https://developers.google.com/workspace/drive/api/guides/api-specific-auth),
+[Google Picker for web](https://developers.google.com/workspace/drive/picker/guides/web-picker)
+and [Google Picker for desktop and mobile](https://developers.google.com/workspace/drive/picker/guides/desktop-mobile-picker).
+
 # OneDrive FULL ACCESS Setup
 Go to Microsoft Entra id > App Registrations > + New Registration
 * Name: `blastapp - full access`

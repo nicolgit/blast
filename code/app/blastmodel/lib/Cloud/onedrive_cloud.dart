@@ -12,6 +12,9 @@ import 'package:blastmodel/specific/blastoauth/blastoauth_stub.dart'
 import 'package:oauth2/oauth2.dart';
 
 class OneDriveCloud extends Cloud {
+  @override
+  bool get hasCloudPicker => false;
+
   OneDriveCloud() {
     var redirectUri = Uri();
 
@@ -232,6 +235,9 @@ class OneDriveCloud extends Cloud {
 
 class OneDriveFolderCloud extends OneDriveCloud {
   OneDriveFolderCloud() : super();
+
+  @override
+  bool get hasCloudPicker => false;
 
   @override
   String get name => 'OneDrive app folder (preview)';

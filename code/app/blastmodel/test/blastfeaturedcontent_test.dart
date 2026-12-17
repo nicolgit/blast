@@ -7,6 +7,23 @@ import 'package:blastmodel/blastfeaturedcontentstyle.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('new credit cards feature the card number as text and persist it', () {
+    final card = BlastCard.createCreditCard();
+    final number = card.rows.singleWhere((row) => row.name == 'Card Number');
+    number.value = '4111111111111111';
+
+    final restored = BlastCard.fromJson(jsonDecode(jsonEncode(card.toJson())));
+    expect(restored.featured?.visible, isTrue);
+    expect(restored.featured?.style, BlastFeaturedContentStyle.text);
+    expect(restored.featured?.rows, ['Card Number']);
+    expect(
+      restored.rows
+          .singleWhere((row) => row.name == restored.featured!.rows!.single)
+          .value,
+      number.value,
+    );
+  });
+
   test('old cards and explicit null remain unconfigured', () {
     final json = BlastCard().toJson();
     expect(json.containsKey('Featured'), isFalse);

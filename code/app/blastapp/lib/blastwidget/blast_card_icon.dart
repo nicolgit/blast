@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:blastapp/helpers/icon_lookup_helper.dart';
 import 'package:blastapp/helpers/favicon_background_colors.dart';
 import 'package:blastmodel/blastattributetype.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:blastmodel/blastcard.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:http/http.dart' as http;

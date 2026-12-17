@@ -3,6 +3,7 @@ import 'package:blastmodel/blastattribute.dart';
 import 'package:blastmodel/blastattributetype.dart';
 import 'package:blastmodel/blastdocument.dart';
 import 'package:blastmodel/blastfeaturedcontent.dart';
+import 'package:blastmodel/blastfeaturedcontentstyle.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:uuid/uuid.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -148,6 +149,10 @@ class BlastCard {
       ..type = BlastAttributeType.typePassword
       ..name = "CVV"
       ..value = "");
+    card.featured = BlastFeaturedContent()
+      ..visible = true
+      ..style = BlastFeaturedContentStyle.text
+      ..rows = ["Card Number"];
     return card;
   }
 

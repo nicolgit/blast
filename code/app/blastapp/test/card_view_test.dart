@@ -7,32 +7,21 @@ import 'package:blastmodel/blastcard.dart';
 import 'package:blastmodel/blastfeaturedcontent.dart';
 import 'package:blastmodel/blastfeaturedcontentstyle.dart';
 import 'package:blastapp/blastwidget/blast_featured_area.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestRouter extends RootStackRouter {
   @override
-  List<AutoRoute> get routes => [
-        AutoRoute(page: CardRoute.page),
-        AutoRoute(page: FieldEditRoute.page),
-      ];
+  List<AutoRoute> get routes => [AutoRoute(page: CardRoute.page), AutoRoute(page: FieldEditRoute.page)];
 }
 
 void main() {
-  testWidgets('featured reference follows a rename through the field editor', (
-    tester,
-  ) async {
+  testWidgets('featured reference follows a rename through the field editor', (tester) async {
     SharedPreferences.setMockInitialValues({'autoSave': false});
     final card = BlastCard()
       ..title = 'Featured card'
-      ..rows.add(
-        BlastAttribute.withParams(
-          'Number',
-          '123456789',
-          BlastAttributeType.typeString,
-        ),
-      )
+      ..rows.add(BlastAttribute.withParams('Number', '123456789', BlastAttributeType.typeString))
       ..featured = (BlastFeaturedContent()
         ..visible = true
         ..style = BlastFeaturedContentStyle.text
@@ -40,10 +29,7 @@ void main() {
     final router = _TestRouter();
     await tester.pumpWidget(
       MaterialApp.router(
-        routerConfig: router.config(
-          deepLinkBuilder: (_) =>
-              DeepLink([CardRoute(card: card, openInEditMode: true)]),
-        ),
+        routerConfig: router.config(deepLinkBuilder: (_) => DeepLink([CardRoute(card: card, openInEditMode: true)])),
       ),
     );
     await tester.pumpAndSettle();
@@ -58,13 +44,7 @@ void main() {
     expect(card.featured!.rows, ['Membership']);
     expect(card.rows.single.value, '987654321');
     await tester.ensureVisible(find.byType(BlastFeaturedArea));
-    expect(
-      find.descendant(
-        of: find.byType(BlastFeaturedArea),
-        matching: find.text('987654321'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.descendant(of: find.byType(BlastFeaturedArea), matching: find.text('987654321')), findsOneWidget);
     expect(card.usedCounter, 0);
     await tester.pumpWidget(const SizedBox.shrink());
     router.dispose();
@@ -78,16 +58,14 @@ void main() {
   ];
 
   for (final (button, name, value, type) in cases) {
-    testWidgets('$button opens the editor with the expected defaults',
-        (tester) async {
+    testWidgets('$button opens the editor with the expected defaults', (tester) async {
       final card = BlastCard()..title = 'Test card';
       final router = _TestRouter();
-      await tester.pumpWidget(MaterialApp.router(
-        routerConfig: router.config(
-          deepLinkBuilder: (_) =>
-              DeepLink([CardRoute(card: card, openInEditMode: true)]),
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router.config(deepLinkBuilder: (_) => DeepLink([CardRoute(card: card, openInEditMode: true)])),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text(button));

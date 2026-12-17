@@ -6,7 +6,7 @@ import 'package:blastmodel/importer.dart';
 import 'package:blastmodel/currentfile_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ImporterViewModel extends ChangeNotifier {
   final BuildContext context;
@@ -30,8 +30,7 @@ class ImporterViewModel extends ChangeNotifier {
         fileService.currentFileJsonString = file.readAsStringSync();
       }
 
-      fileService.currentFileDocument =
-          Importer.importBlastJson(fileService.currentFileJsonString!);
+      fileService.currentFileDocument = Importer.importBlastJson(fileService.currentFileJsonString!);
     } else {
       throw Exception('User canceled the picker');
     }
@@ -82,10 +81,7 @@ class ImporterViewModel extends ChangeNotifier {
   }
 
   Future<void> importCsvCommand() async {
-    FilePickerResult? result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['csv'],
-    );
+    FilePickerResult? result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['csv']);
 
     if (result != null && result.files.isNotEmpty) {
       String csvString = '';

@@ -42,6 +42,7 @@ dependencies:
   http: ^1.6.0
   mobile_scanner: ^7.4.2
 
+  material_ui: any
 flutter_launcher_icons:
   image_path: "assets/general/app-icon.png"
   remove_alpha_ios: true

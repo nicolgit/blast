@@ -1,6 +1,6 @@
 import 'package:blastapp/blastwidget/blast_card_icon.dart';
 import 'package:blastapp/blastwidget/blastcard/blast_card_base.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BlastCardMinimal extends BlastCardBase {
   static double get childAspectRatio => 85.60 / 53.98;

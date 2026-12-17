@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:blastapp/blastwidget/blast_widgetfactory.dart';
 import 'package:blastmodel/blastfeaturedcontentstyle.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 class BlastFeaturedArea extends StatefulWidget {

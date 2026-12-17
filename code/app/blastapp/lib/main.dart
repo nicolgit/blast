@@ -8,7 +8,7 @@ import 'package:blastapp/blastwidget/blast_widgetfactory.dart';
 import 'package:blastmodel/currentfile_service.dart';
 import 'package:blastmodel/settings_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:humanizer/humanizer.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:flutter_platform_alert/flutter_platform_alert.dart';

@@ -118,7 +118,9 @@ The \"Cards\" is an array of objects, each representing a unique \"Card\". Each 
   }
   ```
 
-  Creating a card leaves `Featured` null. The first manual activation sets
+  New credit cards feature `Card Number` as visible text (`Style` 3). Other card
+  templates leave `Featured` null; existing cards are unchanged.
+  The first manual activation sets
   `Visible` to true and `Style` to 2, without selecting a field. Disabling display
   preserves the style and selection; edit mode still shows a configured preview.
   Renaming the resolved row updates the reference. Deleting it clears the first

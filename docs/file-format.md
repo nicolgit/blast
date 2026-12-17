@@ -121,6 +121,8 @@ The \"Cards\" is an array of objects, each representing a unique \"Card\". Each 
   New credit cards feature `Card Number` as visible text (`Style` 3). New fidelity
   cards feature `Card Number` as a visible Code 128 barcode (`Style` 1). Other
   card templates leave `Featured` null; existing cards are unchanged.
+  Cards added through scanning feature the scanned `Card Number` as a QR code
+  (`Style` 2) for QR scans, or a Code 128 barcode (`Style` 1) for other formats.
   The first manual activation sets
   `Visible` to true and `Style` to 2, without selecting a field. Disabling display
   preserves the style and selection; edit mode still shows a configured preview.

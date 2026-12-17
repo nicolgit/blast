@@ -122,13 +122,17 @@ Blast does **not** protect against:
 
 ## 🛠 Build from source
 
-Requires Flutter 3.47.0 or newer (Dart 3.13.0 or newer). CI uses Flutter 3.47.7.
+Requires Flutter 3.50.0 or newer (Dart 3.14.0 or newer). CI uses Flutter 3.50.3.
 
 ```bash
 cd code/app/blastapp
 flutter pub get
 flutter run
 ```
+
+macOS uses Swift Package Manager for Flutter plugins; CocoaPods is not required.
+`window_manager` 0.7.2 or newer avoids the `nativeapi` 0.5.x `Isolate.create`
+compilation error on Dart 3.14.
 
 ## Cloud provider setup (optional)
 

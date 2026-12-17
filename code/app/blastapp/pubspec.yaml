@@ -5,8 +5,8 @@ version: 0.1.0
 homepage: https://github.com/nicolgit/blast
 
 environment:
-  sdk: ">=3.13.0 <4.0.0"
-  flutter: ">=3.47.0"
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.0"
 
 dependencies:
   kt_dart: ^1.1.0
@@ -33,7 +33,7 @@ dependencies:
   qr_flutter: ^4.1.0
   barcode_widget: ^2.0.4
   mask_text_input_formatter: ^2.9.0
-  window_manager: ^0.6.0
+  window_manager: ^0.7.2
   biometric_storage: ^6.0.0-dev.9
   lottie: ^3.8.0
   printing: ^5.15.1

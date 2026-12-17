@@ -251,6 +251,23 @@ void main() {
     expect(tester.getSize(find.byType(BlastFeaturedArea)).height, 0);
   });
 
+  testWidgets('new fidelity cards persist and display their number as a barcode',
+      (tester) async {
+    final card = BlastCard.createFidelityCard();
+    card.rows.singleWhere((row) => row.name == 'Card Number').value =
+        '1234567890123';
+    final restored = BlastCard.fromJson(card.toJson());
+    final vm = await _pumpCard(tester, restored);
+
+    expect(restored.featured?.visible, isTrue);
+    expect(restored.featured?.style, BlastFeaturedContentStyle.barcode);
+    expect(restored.featured?.rows, ['Card Number']);
+    expect(vm.featuredError, isNull);
+    expect(tester.widget<BarcodeWidget>(find.byType(BarcodeWidget)).data,
+        '1234567890123'.codeUnits);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('nullable configuration stays hidden until manually enabled', (tester) async {
     final card = _card(BlastFeaturedContentStyle.text)..featured = BlastFeaturedContent();
     final vm = await _pumpCard(tester, card);

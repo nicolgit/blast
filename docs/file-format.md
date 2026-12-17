@@ -118,8 +118,9 @@ The \"Cards\" is an array of objects, each representing a unique \"Card\". Each 
   }
   ```
 
-  New credit cards feature `Card Number` as visible text (`Style` 3). Other card
-  templates leave `Featured` null; existing cards are unchanged.
+  New credit cards feature `Card Number` as visible text (`Style` 3). New fidelity
+  cards feature `Card Number` as a visible Code 128 barcode (`Style` 1). Other
+  card templates leave `Featured` null; existing cards are unchanged.
   The first manual activation sets
   `Visible` to true and `Style` to 2, without selecting a field. Disabling display
   preserves the style and selection; edit mode still shows a configured preview.

@@ -186,6 +186,10 @@ class BlastCard {
       ..type = BlastAttributeType.typeString
       ..name = "Card Number"
       ..value = "");
+    card.featured = BlastFeaturedContent()
+      ..visible = true
+      ..style = BlastFeaturedContentStyle.barcode
+      ..rows = ["Card Number"];
     return card;
   }
 

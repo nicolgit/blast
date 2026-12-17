@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A reusable widget for settings that includes a label and a switch toggle
 class BlastSettingSwitch extends StatelessWidget {

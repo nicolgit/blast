@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:blastmodel/settings_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class FieldViewModel extends ChangeNotifier {

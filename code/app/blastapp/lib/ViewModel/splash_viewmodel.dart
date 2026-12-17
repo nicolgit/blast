@@ -11,7 +11,7 @@ import 'package:blastmodel/blastbiometricstorage.dart';
 import 'package:blastmodel/blastfile.dart';
 import 'package:blastmodel/currentfile_service.dart';
 import 'package:blastmodel/settings_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:humanizer/humanizer.dart';
 
 class SplashViewModel extends ChangeNotifier {
@@ -60,8 +60,9 @@ class SplashViewModel extends ChangeNotifier {
     }
 
     if (!myContext.mounted) return;
-    FileSelectionResult? fileSelectionResult =
-        await myContext.router.push<FileSelectionResult>(const ChooseFileRoute());
+    FileSelectionResult? fileSelectionResult = await myContext.router.push<FileSelectionResult>(
+      const ChooseFileRoute(),
+    );
     if (fileSelectionResult == null) {
       return;
     }
@@ -102,7 +103,10 @@ class SplashViewModel extends ChangeNotifier {
       await CurrentFileHelper.load(file, biometricData?.cloudCredentials);
       if (biometricData != null) {
         await CurrentFileHelper.decrypt(
-            passwordType: PasswordType.password, password: biometricData.password, recoveryKey: "");
+          passwordType: PasswordType.password,
+          password: biometricData.password,
+          recoveryKey: "",
+        );
 
         isLoading = false;
         notifyListeners();
@@ -192,7 +196,8 @@ class SplashViewModel extends ChangeNotifier {
           backgroundColor: Colors.white,
           title: const Text('Session timeout'),
           content: Text(
-              'You have been inactive for the last ${duration.toApproximateTime(isRelativeToNow: false)} . For security reason the session has been closed.'),
+            'You have been inactive for the last ${duration.toApproximateTime(isRelativeToNow: false)} . For security reason the session has been closed.',
+          ),
           actions: <Widget>[
             TextButton(
               child: const Text('Continue'),

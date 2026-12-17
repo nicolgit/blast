@@ -2,6 +2,8 @@ import 'dart:core';
 import 'package:blastmodel/blastattribute.dart';
 import 'package:blastmodel/blastattributetype.dart';
 import 'package:blastmodel/blastdocument.dart';
+import 'package:blastmodel/blastfeaturedcontent.dart';
+import 'package:blastmodel/blastfeaturedcontentstyle.dart';
 import 'package:diacritic/diacritic.dart';
 import 'package:uuid/uuid.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -29,6 +31,9 @@ class BlastCard {
   int usedCounter = 0;
   List<String> tags = List.empty(growable: true);
   List<BlastAttribute> rows = List.empty(growable: true);
+
+  @JsonKey(includeIfNull: false)
+  BlastFeaturedContent? featured;
 
   SearchResult seach(List<String> words, SearchOperator searchOperator, SearchWhere searchWhere) {
     // text must be lowercase AND without diacritics to work properly
@@ -86,6 +91,9 @@ class BlastCard {
     usedCounter = card.usedCounter;
     tags = List.from(card.tags);
     rows = card.rows.map((row) => BlastAttribute()..copyFrom(row)).toList();
+    featured = card.featured == null
+        ? null
+        : (BlastFeaturedContent()..copyFrom(card.featured!));
   }
 
   bool _searchForWordsInString(List<String> words, String? text, SearchOperator searchOperator) {
@@ -141,6 +149,10 @@ class BlastCard {
       ..type = BlastAttributeType.typePassword
       ..name = "CVV"
       ..value = "");
+    card.featured = BlastFeaturedContent()
+      ..visible = true
+      ..style = BlastFeaturedContentStyle.text
+      ..rows = ["Card Number"];
     return card;
   }
 
@@ -174,6 +186,10 @@ class BlastCard {
       ..type = BlastAttributeType.typeString
       ..name = "Card Number"
       ..value = "");
+    card.featured = BlastFeaturedContent()
+      ..visible = true
+      ..style = BlastFeaturedContentStyle.barcode
+      ..rows = ["Card Number"];
     return card;
   }
 

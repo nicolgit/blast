@@ -10,10 +10,11 @@ import 'package:blastmodel/blastdocument.dart';
 import 'package:blastmodel/currentfile_service.dart';
 import 'package:blastmodel/secrets.dart';
 import 'package:blastapp/helpers/delete_card_helper.dart';
+
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -35,8 +36,7 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
     return ChangeNotifierProvider(
       create: (context) => CardsBrowserViewModel(context),
       child: Consumer<CardsBrowserViewModel>(
-        builder: (context, viewmodel, child) =>
-            _buildScaffold(context, viewmodel),
+        builder: (context, viewmodel, child) => _buildScaffold(context, viewmodel),
       ),
     );
   }
@@ -50,246 +50,206 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
   Widget _buildScaffold(BuildContext context, CardsBrowserViewModel vm) {
     _widgetFactory = BlastWidgetFactory(context);
     _theme = Theme.of(context);
-    _textTheme =
-        _theme.textTheme.apply(bodyColor: _theme.colorScheme.onSurface);
+    _textTheme = _theme.textTheme.apply(bodyColor: _theme.colorScheme.onSurface);
 
     return KeyboardListener(
-        focusNode: _focusNode,
-        autofocus: true,
-        onKeyEvent: (event) {
-          if (event is KeyDownEvent &&
-              (event.logicalKey == LogicalKeyboardKey.enter ||
-                  event.logicalKey == LogicalKeyboardKey.space)) {
-            _showModalBottomSheet(context, vm);
-          }
+      focusNode: _focusNode,
+      autofocus: true,
+      onKeyEvent: (event) {
+        if (event is KeyDownEvent &&
+            (event.logicalKey == LogicalKeyboardKey.enter || event.logicalKey == LogicalKeyboardKey.space)) {
+          _showModalBottomSheet(context, vm);
+        }
 
-          if (event.logicalKey == LogicalKeyboardKey.escape) {
-            vm.clearSearchTextCommand();
-          }
-        },
-        child: SafeArea(
-            child: Scaffold(
-                backgroundColor: _widgetFactory.viewBackgroundColor(),
-                bottomNavigationBar: Material(
-                  elevation: 3,
-                  color: _theme.colorScheme.surface,
-                  child: SafeArea(
-                    child: SizedBox(
-                      height: 80,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8.0, vertical: 8.0),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            // Use icon-only buttons for small screens, full buttons for larger screens
-                            bool useCompactLayout = constraints.maxWidth < 600;
+        if (event.logicalKey == LogicalKeyboardKey.escape) {
+          vm.clearSearchTextCommand();
+        }
+      },
+      child: SafeArea(
+        child: Scaffold(
+          backgroundColor: _widgetFactory.viewBackgroundColor(),
+          bottomNavigationBar: Material(
+            elevation: 3,
+            color: _theme.colorScheme.surface,
+            child: SafeArea(
+              child: SizedBox(
+                height: 80,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Use icon-only buttons for small screens, full buttons for larger screens
+                      bool useCompactLayout = constraints.maxWidth < 600;
 
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                Expanded(
-                                  child: Tooltip(
-                                    message: 'Generate password',
-                                    child: useCompactLayout
-                                        ? _buildMobileBottomButton(
-                                            icon: Icons.password,
-                                            onPressed: () =>
-                                                vm.goToPasswordGenerator(),
-                                          )
-                                        : TextButton.icon(
-                                            style: TextButton.styleFrom(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 16.0,
-                                                      vertical: 12.0),
-                                              minimumSize: const Size(0, 48),
-                                            ),
-                                            label:
-                                                const Text('Generate password'),
-                                            icon: const Icon(Icons.password,
-                                                size: 24.0),
-                                            onPressed: () =>
-                                                vm.goToPasswordGenerator(),
-                                          ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Tooltip(
-                                    message: 'Press SPACE or ENTER to search',
-                                    child: useCompactLayout
-                                        ? _buildMobileBottomButton(
-                                            icon: Icons.search,
-                                            onPressed: () =>
-                                                _showModalBottomSheet(
-                                                    context, vm),
-                                            hasActiveFilters:
-                                                vm.hasActiveFilters,
-                                            onClearPressed: () =>
-                                                vm.clearSearchTextCommand(),
-                                          )
-                                        : _buildDesktopSearchButton(
-                                            onPressed: () =>
-                                                _showModalBottomSheet(
-                                                    context, vm),
-                                            hasActiveFilters:
-                                                vm.hasActiveFilters,
-                                            onClearPressed: () =>
-                                                vm.clearSearchTextCommand(),
-                                          ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Tooltip(
-                                    message: 'Open settings',
-                                    child: useCompactLayout
-                                        ? _buildMobileBottomButton(
-                                            icon: Icons.settings,
-                                            onPressed: () => vm.goToSettings(),
-                                          )
-                                        : TextButton.icon(
-                                            style: TextButton.styleFrom(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 16.0,
-                                                      vertical: 12.0),
-                                              minimumSize: const Size(0, 48),
-                                            ),
-                                            label: const Text('Settings'),
-                                            icon: const Icon(Icons.settings,
-                                                size: 24.0),
-                                            onPressed: () => vm.goToSettings(),
-                                          ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                body: Center(
-                  child: Column(
-                    children: [
-                      AppBar(
-                        automaticallyImplyLeading: true,
-                        title: Text(vm.fileService.currentFileInfo!.fileName),
-                        actions: [
-                          IconButton(
-                            icon: const Icon(Icons.save),
-                            tooltip: 'save',
-                            onPressed: () async {
-                              if (await vm.saveCommand()) {
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context)
-                                    .showSnackBar(const SnackBar(
-                                  content: Text("file saved successfully!"),
-                                ));
-                              }
-                            },
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          Expanded(
+                            child: Tooltip(
+                              message: 'Generate password',
+                              child: useCompactLayout
+                                  ? _buildMobileBottomButton(
+                                      icon: Icons.password,
+                                      onPressed: () => vm.goToPasswordGenerator(),
+                                    )
+                                  : TextButton.icon(
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                                        minimumSize: const Size(0, 48),
+                                      ),
+                                      label: const Text('Generate password'),
+                                      icon: const Icon(Icons.password, size: 24.0),
+                                      onPressed: () => vm.goToPasswordGenerator(),
+                                    ),
+                            ),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            tooltip: 'close',
-                            onPressed: () {
-                              // set up the buttons
-                              Widget cancelButton = FilledButton(
-                                child: Text(
-                                  "Cancel",
-                                  style: _widgetFactory.textTooltip.labelLarge,
-                                ),
-                                onPressed: () {
-                                  Navigator.of(context, rootNavigator: true)
-                                      .pop(); // dismiss dialod
-                                },
-                              );
-                              Widget noButton = FilledButton.tonal(
-                                child: const Text("No, just exit"),
-                                onPressed: () {
-                                  Navigator.of(context, rootNavigator: true)
-                                      .pop(); // dismiss dialog
-                                  vm.closeCommand();
-                                },
-                              );
-                              Widget okButton = FilledButton(
-                                child: Text("Yes save it",
-                                    style:
-                                        _widgetFactory.textTooltip.labelLarge),
-                                onPressed: () async {
-                                  Navigator.of(context, rootNavigator: true)
-                                      .pop(); // dismiss dialog
-                                  await vm.saveCommand();
-                                  vm.closeCommand();
-                                },
-                              );
-
-                              if (vm.isFileChanged()) {
-                                AlertDialog alert = AlertDialog(
-                                  backgroundColor: Colors.white,
-                                  title: const Text("File changed"),
-                                  content: const Text(
-                                      "Do you want to save it before closing?"),
-                                  actions: [
-                                    cancelButton,
-                                    noButton,
-                                    okButton,
-                                  ],
-                                );
-                                // show the dialog
-                                showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    return alert;
-                                  },
-                                );
-                              } else {
-                                // close the file
-                                vm.closeCommand();
-                              }
-                            },
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Tooltip(
+                              message: 'Press SPACE or ENTER to search',
+                              child: useCompactLayout
+                                  ? _buildMobileBottomButton(
+                                      icon: Icons.search,
+                                      onPressed: () => _showModalBottomSheet(context, vm),
+                                      hasActiveFilters: vm.hasActiveFilters,
+                                      onClearPressed: () => vm.clearSearchTextCommand(),
+                                    )
+                                  : _buildDesktopSearchButton(
+                                      onPressed: () => _showModalBottomSheet(context, vm),
+                                      hasActiveFilters: vm.hasActiveFilters,
+                                      onClearPressed: () => vm.clearSearchTextCommand(),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Tooltip(
+                              message: 'Open settings',
+                              child: useCompactLayout
+                                  ? _buildMobileBottomButton(icon: Icons.settings, onPressed: () => vm.goToSettings())
+                                  : TextButton.icon(
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                                        minimumSize: const Size(0, 48),
+                                      ),
+                                      label: const Text('Settings'),
+                                      icon: const Icon(Icons.settings, size: 24.0),
+                                      onPressed: () => vm.goToSettings(),
+                                    ),
+                            ),
                           ),
                         ],
-                      ),
-                      FutureBuilder<List<BlastCard>>(
-                          future: vm.getCards(),
-                          builder: (context, cardsList) {
-                            return Expanded(
-                              child: Material(
-                                type: MaterialType.transparency,
-                                child:
-                                    _buildCardsList(cardsList.data ?? [], vm),
-                              ),
-                            );
-                          }),
-                      FileChangedBanner(
-                        isFileChangedFuture: vm.isFileChangedAsync(),
-                        onSavePressed: () async {
-                          if (await vm.saveCommand()) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(const SnackBar(
-                                content: Text("file saved successfully!"),
-                              ));
-                            }
-                          }
-                        },
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
-                floatingActionButtonLocation:
-                    FloatingActionButtonLocation.endFloat,
-                floatingActionButton: Tooltip(
-                  message: 'Add new card',
-                  child: FloatingActionButton(
-                    onPressed: () => _showFloatingActionMenu(context, vm),
-                    child: const Icon(Icons.add),
-                  ),
+              ),
+            ),
+          ),
+          body: Center(
+            child: Column(
+              children: [
+                AppBar(
+                  automaticallyImplyLeading: true,
+                  title: Text(vm.fileService.currentFileInfo!.fileName),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.save),
+                      tooltip: 'save',
+                      onPressed: () async {
+                        if (await vm.saveCommand()) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(const SnackBar(content: Text("file saved successfully!")));
+                        }
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: 'close',
+                      onPressed: () {
+                        // set up the buttons
+                        Widget cancelButton = FilledButton(
+                          child: Text("Cancel", style: _widgetFactory.textTooltip.labelLarge),
+                          onPressed: () {
+                            Navigator.of(context, rootNavigator: true).pop(); // dismiss dialod
+                          },
+                        );
+                        Widget noButton = FilledButton.tonal(
+                          child: const Text("No, just exit"),
+                          onPressed: () {
+                            Navigator.of(context, rootNavigator: true).pop(); // dismiss dialog
+                            vm.closeCommand();
+                          },
+                        );
+                        Widget okButton = FilledButton(
+                          child: Text("Yes save it", style: _widgetFactory.textTooltip.labelLarge),
+                          onPressed: () async {
+                            Navigator.of(context, rootNavigator: true).pop(); // dismiss dialog
+                            await vm.saveCommand();
+                            vm.closeCommand();
+                          },
+                        );
+
+                        if (vm.isFileChanged()) {
+                          AlertDialog alert = AlertDialog(
+                            backgroundColor: Colors.white,
+                            title: const Text("File changed"),
+                            content: const Text("Do you want to save it before closing?"),
+                            actions: [cancelButton, noButton, okButton],
+                          );
+                          // show the dialog
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return alert;
+                            },
+                          );
+                        } else {
+                          // close the file
+                          vm.closeCommand();
+                        }
+                      },
+                    ),
+                  ],
                 ),
-                drawer: _buildHamburgetMenu(context, vm))));
+                FutureBuilder<List<BlastCard>>(
+                  future: vm.getCards(),
+                  builder: (context, cardsList) {
+                    return Expanded(
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: _buildCardsList(cardsList.data ?? [], vm),
+                      ),
+                    );
+                  },
+                ),
+                FileChangedBanner(
+                  isFileChangedFuture: vm.isFileChangedAsync(),
+                  onSavePressed: () async {
+                    if (await vm.saveCommand()) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(const SnackBar(content: Text("file saved successfully!")));
+                      }
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+          floatingActionButton: Tooltip(
+            message: 'Add new card',
+            child: FloatingActionButton(
+              onPressed: () => _showFloatingActionMenu(context, vm),
+              child: const Icon(Icons.add),
+            ),
+          ),
+          drawer: _buildHamburgetMenu(context, vm),
+        ),
+      ),
+    );
   }
 
   @override
@@ -313,12 +273,8 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
         decoration: hasActiveFilters
             ? BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: _theme.colorScheme.primary,
-                  width: 2.0,
-                ),
-                color:
-                    _theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
+                border: Border.all(color: _theme.colorScheme.primary, width: 2.0),
+                color: _theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
               )
             : null,
         child: Center(
@@ -326,11 +282,7 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
             isLabelVisible: hasActiveFilters,
             backgroundColor: _theme.colorScheme.error,
             smallSize: 10,
-            child: Icon(
-              icon,
-              size: 24.0,
-              color: _theme.colorScheme.primary,
-            ),
+            child: Icon(icon, size: 24.0, color: _theme.colorScheme.primary),
           ),
         ),
       ),
@@ -347,39 +299,22 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
       style: TextButton.styleFrom(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         minimumSize: const Size(0, 48),
-        backgroundColor: hasActiveFilters
-            ? _theme.colorScheme.primaryContainer.withValues(alpha: 0.3)
-            : null,
-        side: hasActiveFilters
-            ? BorderSide(
-                color: _theme.colorScheme.primary,
-                width: 2.0,
-              )
-            : null,
+        backgroundColor: hasActiveFilters ? _theme.colorScheme.primaryContainer.withValues(alpha: 0.3) : null,
+        side: hasActiveFilters ? BorderSide(color: _theme.colorScheme.primary, width: 2.0) : null,
       ),
       onPressed: onPressed,
       icon: Badge(
         isLabelVisible: hasActiveFilters,
         backgroundColor: _theme.colorScheme.error,
         smallSize: 10,
-        child: Icon(
-          Icons.search,
-          size: 24.0,
-          color: hasActiveFilters ? _theme.colorScheme.primary : null,
-        ),
+        child: Icon(Icons.search, size: 24.0, color: hasActiveFilters ? _theme.colorScheme.primary : null),
       ),
-      label: Text(
-        'Search',
-        style: TextStyle(
-          fontWeight: hasActiveFilters ? FontWeight.bold : FontWeight.normal,
-        ),
-      ),
+      label: Text('Search', style: TextStyle(fontWeight: hasActiveFilters ? FontWeight.bold : FontWeight.normal)),
     );
   }
 
   Widget _buildCardsList(List<BlastCard> cardsList, CardsBrowserViewModel vm) {
-    List<String> searchTerms =
-        vm.searchText.split(' ').where((term) => term.isNotEmpty).toList();
+    List<String> searchTerms = vm.searchText.split(' ').where((term) => term.isNotEmpty).toList();
     if (!vm.isCardStyleLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -390,29 +325,18 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: Colors.grey, borderRadius: BorderRadius.circular(12)),
               child: SizedBox(
                 width: 200,
                 height: 200,
                 child: Container(
                   padding: const EdgeInsets.all(12.0),
-                  child: Lottie.asset(
-                    'assets/general/man-walking.json',
-                    repeat: true,
-                    reverse: false,
-                    animate: true,
-                  ),
+                  child: Lottie.asset('assets/general/man-walking.json', repeat: true, reverse: false, animate: true),
                 ),
               ),
             ),
             const SizedBox(height: 24),
-            Text(
-              'This app is sad without cards, create a card now!',
-              style: _widgetFactory.textTheme.labelMedium,
-            ),
+            Text('This app is sad without cards, create a card now!', style: _widgetFactory.textTheme.labelMedium),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () {
@@ -433,17 +357,9 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
             SizedBox(
               width: 200,
               height: 200,
-              child: Lottie.asset(
-                'assets/general/nothing-found.json',
-                repeat: true,
-                reverse: false,
-                animate: true,
-              ),
+              child: Lottie.asset('assets/general/nothing-found.json', repeat: true, reverse: false, animate: true),
             ),
-            Text(
-              'no card found matching your search criteria',
-              style: _widgetFactory.textTheme.labelMedium,
-            ),
+            Text('no card found matching your search criteria', style: _widgetFactory.textTheme.labelMedium),
           ],
         ),
       );
@@ -454,9 +370,7 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
         return GridView.builder(
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 600.0,
-            childAspectRatio: vm.cardStyle == 0
-                ? BlastCardMinimal.childAspectRatio
-                : BlastCardItem.childAspectRatio,
+            childAspectRatio: vm.cardStyle == 0 ? BlastCardMinimal.childAspectRatio : BlastCardItem.childAspectRatio,
           ),
           padding: const EdgeInsets.all(8.0),
           itemCount: cardsList.length,
@@ -469,8 +383,7 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
             }
 
             Future<void> onDeletePressed(BlastCard card) async {
-              final confirmed =
-                  await DeleteCardHelper.showDeleteCardDialog(context, card);
+              final confirmed = await DeleteCardHelper.showDeleteCardDialog(context, card);
               if (confirmed) {
                 vm.deleteCard(card);
               }
@@ -528,134 +441,131 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
       useSafeArea: true,
       builder: (context) {
         return StatefulBuilder(
-            builder: (BuildContext context, StateSetter setModalState) {
-          return Padding(
-              padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom),
+          builder: (BuildContext context, StateSetter setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 6.0,
-                          runSpacing: 6.0,
-                          children: [
-                            Tooltip(
-                              message: 'toggle favorites only',
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: vm.favoritesOnly
-                                      ? _theme.colorScheme.secondaryContainer
-                                      : _theme.colorScheme.surface,
-                                  border: Border.all(
-                                    color: _theme.colorScheme.outline,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(20.0),
-                                ),
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(20.0),
-                                    onTap: () {
-                                      setModalState(() {
-                                        vm.favoritesOnly = !vm.favoritesOnly;
-                                        vm.refreshCardListCommand();
-                                      });
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 6.0, vertical: 6.0),
-                                      child: Icon(
-                                        Icons.star,
-                                        color: vm.favoritesOnly
-                                            ? _theme.colorScheme
-                                                .onSecondaryContainer
-                                            : _theme.colorScheme.onSurface,
-                                        size: 18.0,
-                                      ),
-                                    ),
+                    padding: const EdgeInsets.all(12.0),
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6.0,
+                      runSpacing: 6.0,
+                      children: [
+                        Tooltip(
+                          message: 'toggle favorites only',
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: vm.favoritesOnly
+                                  ? _theme.colorScheme.secondaryContainer
+                                  : _theme.colorScheme.surface,
+                              border: Border.all(color: _theme.colorScheme.outline, width: 1.0),
+                              borderRadius: BorderRadius.circular(20.0),
+                            ),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(20.0),
+                                onTap: () {
+                                  setModalState(() {
+                                    vm.favoritesOnly = !vm.favoritesOnly;
+                                    vm.refreshCardListCommand();
+                                  });
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 6.0),
+                                  child: Icon(
+                                    Icons.star,
+                                    color: vm.favoritesOnly
+                                        ? _theme.colorScheme.onSecondaryContainer
+                                        : _theme.colorScheme.onSurface,
+                                    size: 18.0,
                                   ),
                                 ),
                               ),
                             ),
-                            Tooltip(
-                              message: 'search operator',
-                              child: SegmentedButton<SearchOperator>(
-                                segments: const <ButtonSegment<SearchOperator>>[
-                                  ButtonSegment<SearchOperator>(
-                                      value: SearchOperator.and,
-                                      label: Text('and'),
-                                      icon:
-                                          Icon((Icons.radio_button_unchecked))),
-                                  ButtonSegment<SearchOperator>(
-                                      value: SearchOperator.or,
-                                      label: Text('or'),
-                                      icon: Icon(Icons.radio_button_unchecked)),
-                                ],
-                                selected: <SearchOperator>{vm.searchOperator},
-                                onSelectionChanged:
-                                    (Set<SearchOperator> newSelection) {
-                                  setModalState(() {
-                                    vm.searchOperator = newSelection.first;
-                                    vm.refreshCardListCommand();
-                                  });
-                                },
+                          ),
+                        ),
+                        Tooltip(
+                          message: 'search operator',
+                          child: SegmentedButton<SearchOperator>(
+                            segments: const <ButtonSegment<SearchOperator>>[
+                              ButtonSegment<SearchOperator>(
+                                value: SearchOperator.and,
+                                label: Text('and'),
+                                icon: Icon((Icons.radio_button_unchecked)),
                               ),
-                            ),
-                            Tooltip(
-                              message: 'search scope',
-                              child: SegmentedButton<SearchWhere>(
-                                segments: const <ButtonSegment<SearchWhere>>[
-                                  ButtonSegment<SearchWhere>(
-                                      value: SearchWhere.title,
-                                      label: Text('title'),
-                                      icon: Icon(Icons.subject)),
-                                  ButtonSegment<SearchWhere>(
-                                      value: SearchWhere.everywhere,
-                                      label: Text('all'),
-                                      icon: Icon(Icons.all_inclusive)),
-                                ],
-                                selected: <SearchWhere>{vm.searchWhere},
-                                onSelectionChanged:
-                                    (Set<SearchWhere> newSelection) {
-                                  setModalState(() {
-                                    vm.searchWhere = newSelection.first;
-                                    vm.refreshCardListCommand();
-                                  });
-                                },
+                              ButtonSegment<SearchOperator>(
+                                value: SearchOperator.or,
+                                label: Text('or'),
+                                icon: Icon(Icons.radio_button_unchecked),
                               ),
-                            ),
-                            Tooltip(
-                              message: 'sort type',
-                              child: SegmentedButton<SortType>(
-                                segments: const <ButtonSegment<SortType>>[
-                                  ButtonSegment<SortType>(
-                                      value: SortType.mostUsed,
-                                      label: Text('used'),
-                                      icon: Icon(Icons.upload)),
-                                  ButtonSegment<SortType>(
-                                      value: SortType.recentUsed,
-                                      label: Text('recent'),
-                                      icon: Icon(Icons.schedule)),
-                                ],
-                                selected: <SortType>{vm.sortType},
-                                onSelectionChanged:
-                                    (Set<SortType> newSelection) {
-                                  setModalState(() {
-                                    vm.sortType = newSelection.first;
-                                    vm.refreshCardListCommand();
-                                  });
-                                },
+                            ],
+                            selected: <SearchOperator>{vm.searchOperator},
+                            onSelectionChanged: (Set<SearchOperator> newSelection) {
+                              setModalState(() {
+                                vm.searchOperator = newSelection.first;
+                                vm.refreshCardListCommand();
+                              });
+                            },
+                          ),
+                        ),
+                        Tooltip(
+                          message: 'search scope',
+                          child: SegmentedButton<SearchWhere>(
+                            segments: const <ButtonSegment<SearchWhere>>[
+                              ButtonSegment<SearchWhere>(
+                                value: SearchWhere.title,
+                                label: Text('title'),
+                                icon: Icon(Icons.subject),
                               ),
-                            ),
-                          ])),
+                              ButtonSegment<SearchWhere>(
+                                value: SearchWhere.everywhere,
+                                label: Text('all'),
+                                icon: Icon(Icons.all_inclusive),
+                              ),
+                            ],
+                            selected: <SearchWhere>{vm.searchWhere},
+                            onSelectionChanged: (Set<SearchWhere> newSelection) {
+                              setModalState(() {
+                                vm.searchWhere = newSelection.first;
+                                vm.refreshCardListCommand();
+                              });
+                            },
+                          ),
+                        ),
+                        Tooltip(
+                          message: 'sort type',
+                          child: SegmentedButton<SortType>(
+                            segments: const <ButtonSegment<SortType>>[
+                              ButtonSegment<SortType>(
+                                value: SortType.mostUsed,
+                                label: Text('used'),
+                                icon: Icon(Icons.upload),
+                              ),
+                              ButtonSegment<SortType>(
+                                value: SortType.recentUsed,
+                                label: Text('recent'),
+                                icon: Icon(Icons.schedule),
+                              ),
+                            ],
+                            selected: <SortType>{vm.sortType},
+                            onSelectionChanged: (Set<SortType> newSelection) {
+                              setModalState(() {
+                                vm.sortType = newSelection.first;
+                                vm.refreshCardListCommand();
+                              });
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   Padding(
-                    padding: const EdgeInsets.only(
-                        left: 12.0, right: 12.0, bottom: 6.0),
+                    padding: const EdgeInsets.only(left: 12.0, right: 12.0, bottom: 6.0),
                     child: TextFormField(
                       onChanged: (value) {
                         setModalState(() {
@@ -672,18 +582,20 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
                       style: _widgetFactory.textTheme.labelMedium,
                       controller: _searchController,
                       decoration: _widgetFactory.blastTextFieldDecoration(
-                          'Search', 'Enter your search text', onPressed: () {
-                        setModalState(() {
-                          vm.clearSearchTextCommand();
-                          _searchController.clear();
-                        });
-                      }),
+                        'Search',
+                        'Enter your search text',
+                        onPressed: () {
+                          setModalState(() {
+                            vm.clearSearchTextCommand();
+                            _searchController.clear();
+                          });
+                        },
+                      ),
                     ),
                   ),
                   if (vm.hasActiveFilters)
                     Padding(
-                      padding: const EdgeInsets.only(
-                          left: 12.0, right: 12.0, bottom: 12.0),
+                      padding: const EdgeInsets.only(left: 12.0, right: 12.0, bottom: 12.0),
                       child: TextButton.icon(
                         onPressed: () {
                           setModalState(() {
@@ -691,17 +603,15 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
                             _searchController.clear();
                           });
                         },
-                        icon: Icon(Icons.clear_all,
-                            color: _theme.colorScheme.error),
-                        label: Text(
-                          'Clear all filters',
-                          style: TextStyle(color: _theme.colorScheme.error),
-                        ),
+                        icon: Icon(Icons.clear_all, color: _theme.colorScheme.error),
+                        label: Text('Clear all filters', style: TextStyle(color: _theme.colorScheme.error)),
                       ),
                     ),
                 ],
-              ));
-        });
+              ),
+            );
+          },
+        );
       },
     );
   }
@@ -710,14 +620,10 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (context) {
         return Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.8,
-          ),
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -732,13 +638,10 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
                       ListTile(
                         leading: CircleAvatar(
                           backgroundColor: _theme.colorScheme.primaryContainer,
-                          child: Icon(Icons.qr_code_scanner,
-                              color: _theme.colorScheme.primary),
+                          child: Icon(Icons.qr_code_scanner, color: _theme.colorScheme.primary),
                         ),
-                        title: const Text('Scan Barcode/QRCode',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('Scan a barcode or QR code',
-                            style: TextStyle(fontSize: 12)),
+                        title: const Text('Scan Barcode/QRCode', style: TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: const Text('Scan a barcode or QR code', style: TextStyle(fontSize: 12)),
                         onTap: () {
                           Navigator.pop(context);
                           vm.goToScanner();
@@ -749,13 +652,10 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
                       ListTile(
                         leading: CircleAvatar(
                           backgroundColor: _theme.colorScheme.primaryContainer,
-                          child: Icon(Icons.credit_card,
-                              color: _theme.colorScheme.primary),
+                          child: Icon(Icons.credit_card, color: _theme.colorScheme.primary),
                         ),
-                        title: const Text('Credit Card',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('Create a new creditcard',
-                            style: TextStyle(fontSize: 12)),
+                        title: const Text('Credit Card', style: TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: const Text('Create a new creditcard', style: TextStyle(fontSize: 12)),
                         onTap: () async {
                           Navigator.pop(context);
                           await vm.addCreditCard();
@@ -767,13 +667,10 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
                       ListTile(
                         leading: CircleAvatar(
                           backgroundColor: _theme.colorScheme.primaryContainer,
-                          child: Icon(Icons.web,
-                              color: _theme.colorScheme.primary),
+                          child: Icon(Icons.web, color: _theme.colorScheme.primary),
                         ),
-                        title: const Text('Web credentials',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('Create a new web credential card',
-                            style: TextStyle(fontSize: 12)),
+                        title: const Text('Web credentials', style: TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: const Text('Create a new web credential card', style: TextStyle(fontSize: 12)),
                         onTap: () async {
                           Navigator.pop(context);
                           await vm.addWebCard();
@@ -785,14 +682,10 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
                       ListTile(
                         leading: CircleAvatar(
                           backgroundColor: _theme.colorScheme.primaryContainer,
-                          child: Icon(Icons.wifi,
-                              color: _theme.colorScheme.primary),
+                          child: Icon(Icons.wifi, color: _theme.colorScheme.primary),
                         ),
-                        title: const Text('Wi-Fi credentials',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text(
-                            'Create a new WiFi credential card',
-                            style: TextStyle(fontSize: 12)),
+                        title: const Text('Wi-Fi credentials', style: TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: const Text('Create a new WiFi credential card', style: TextStyle(fontSize: 12)),
                         onTap: () async {
                           Navigator.pop(context);
                           await vm.addWifiCredentialsCard();
@@ -804,13 +697,10 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
                       ListTile(
                         leading: CircleAvatar(
                           backgroundColor: _theme.colorScheme.primaryContainer,
-                          child: Icon(Icons.card_membership,
-                              color: _theme.colorScheme.primary),
+                          child: Icon(Icons.card_membership, color: _theme.colorScheme.primary),
                         ),
-                        title: const Text('Fidelity Card',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('Create a new fidelity card',
-                            style: TextStyle(fontSize: 12)),
+                        title: const Text('Fidelity Card', style: TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: const Text('Create a new fidelity card', style: TextStyle(fontSize: 12)),
                         onTap: () async {
                           Navigator.pop(context);
                           await vm.addFidelityCard();
@@ -822,13 +712,10 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
                       ListTile(
                         leading: CircleAvatar(
                           backgroundColor: _theme.colorScheme.errorContainer,
-                          child: Icon(Icons.note_add,
-                              color: _theme.colorScheme.onErrorContainer),
+                          child: Icon(Icons.note_add, color: _theme.colorScheme.onErrorContainer),
                         ),
-                        title: const Text('Empty Card',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('Create a new empty card',
-                            style: TextStyle(fontSize: 12)),
+                        title: const Text('Empty Card', style: TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: const Text('Create a new empty card', style: TextStyle(fontSize: 12)),
                         onTap: () {
                           Navigator.pop(context);
                           vm.addEmptyCard().then((value) {
@@ -851,103 +738,96 @@ class _CardBrowserViewState extends State<CardsBrowserView> {
 
   Widget _buildHamburgetMenu(BuildContext context, CardsBrowserViewModel vm) {
     return Drawer(
-        child: ListView(
-      padding: EdgeInsets.zero,
-      children: <Widget>[
-        DrawerHeader(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: <Widget>[
+          DrawerHeader(
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary),
+            child: Column(
+              children: [
+                const Image(image: AssetImage('assets/general/icon-v01.png'), width: 102, height: 102),
+                Text(
+                  "build ${Secrets.buildNumber}",
+                  style: _textTheme.labelMedium?.copyWith(color: _theme.colorScheme.onPrimary),
+                ),
+              ],
+            ),
           ),
-          child: Column(
-            children: [
-              const Image(
-                  image: AssetImage('assets/general/icon-v01.png'),
-                  width: 102,
-                  height: 102),
-              Text("build ${Secrets.buildNumber}",
-                  style: _textTheme.labelMedium
-                      ?.copyWith(color: _theme.colorScheme.onPrimary)),
-            ],
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.upload),
-          title: const Text('import from...'),
-          onTap: () {
-            Navigator.pop(context); // close drawer
+          ListTile(
+            leading: const Icon(Icons.upload),
+            title: const Text('import from...'),
+            onTap: () {
+              Navigator.pop(context); // close drawer
 
-            Widget cancelButton = TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: _widgetFactory.theme.colorScheme.error,
-              ),
-              child: const Text("cancel"),
-              onPressed: () async {
-                Navigator.of(context, rootNavigator: true)
-                    .pop(); // dismiss dialog
-              },
-            );
-
-            if (vm.isFileNotEmpty()) {
-              AlertDialog alert = AlertDialog(
-                backgroundColor: Colors.white,
-                title: const Text("import from another password manager"),
-                content: const Text(
-                    "WARNING: your current Blast file is not empty. To import data you must have an empty file."),
-                actions: [
-                  cancelButton,
-                ],
-              );
-              // show the dialog
-              showDialog(
-                context: context,
-                builder: (BuildContext context) {
-                  return alert;
+              Widget cancelButton = TextButton(
+                style: TextButton.styleFrom(foregroundColor: _widgetFactory.theme.colorScheme.error),
+                child: const Text("cancel"),
+                onPressed: () async {
+                  Navigator.of(context, rootNavigator: true).pop(); // dismiss dialog
                 },
               );
-            } else {
-              context.router.push(const ImporterRoute()).then((value) {
-                vm.refreshCardListCommand();
-              });
-            }
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.download),
-          title: const Text('export .json file'),
-          enabled: !kIsWeb && (Platform.isWindows || Platform.isMacOS),
-          onTap: () {
-            Navigator.pop(context); // close drawer
-            vm.exportCommand();
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.security),
-          title: const Text('show master key'),
-          onTap: () {
-            Navigator.pop(context); // close drawer
 
-            vm.exportMasterKeyCommand();
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.lock_reset),
-          title: const Text('change password'),
-          onTap: () {
-            Navigator.pop(context); // close drawer
+              if (vm.isFileNotEmpty()) {
+                AlertDialog alert = AlertDialog(
+                  backgroundColor: Colors.white,
+                  title: const Text("import from another password manager"),
+                  content: const Text(
+                    "WARNING: your current Blast file is not empty. To import data you must have an empty file.",
+                  ),
+                  actions: [cancelButton],
+                );
+                // show the dialog
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return alert;
+                  },
+                );
+              } else {
+                context.router.push(const ImporterRoute()).then((value) {
+                  vm.refreshCardListCommand();
+                });
+              }
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.download),
+            title: const Text('export .json file'),
+            enabled: !kIsWeb && (Platform.isWindows || Platform.isMacOS),
+            onTap: () {
+              Navigator.pop(context); // close drawer
+              vm.exportCommand();
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.security),
+            title: const Text('show master key'),
+            onTap: () {
+              Navigator.pop(context); // close drawer
 
-            vm.changePasswordCommand();
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.settings),
-          title: const Text('settings'),
-          onTap: () {
-            Navigator.pop(context); // close drawer
+              vm.exportMasterKeyCommand();
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.lock_reset),
+            title: const Text('change password'),
+            onTap: () {
+              Navigator.pop(context); // close drawer
 
-            vm.goToSettings();
-          },
-        ),
-      ],
-    ));
+              vm.changePasswordCommand();
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings),
+            title: const Text('settings'),
+            onTap: () {
+              Navigator.pop(context); // close drawer
+
+              vm.goToSettings();
+            },
+          ),
+        ],
+      ),
+    );
   }
 }

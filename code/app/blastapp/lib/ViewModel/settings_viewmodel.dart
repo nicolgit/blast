@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:blastmodel/settings_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ThemeView {
   final String themeName;
@@ -114,8 +114,7 @@ class SettingsViewModel extends ChangeNotifier {
   List<QrCodeViewStyleView> getQrCodeViewStyleItems() {
     return [
       QrCodeViewStyleView("  QR code  ", QrCodeViewStyle.qrcode, Icons.qr_code),
-      QrCodeViewStyleView(
-          "  Barcode  ", QrCodeViewStyle.barcode, Icons.barcode_reader),
+      QrCodeViewStyleView("  Barcode  ", QrCodeViewStyle.barcode, Icons.barcode_reader),
       QrCodeViewStyleView("  Text  ", QrCodeViewStyle.text, Icons.text_fields),
       QrCodeViewStyleView("  Code  ", QrCodeViewStyle.code, Icons.code),
     ];

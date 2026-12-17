@@ -1,7 +1,7 @@
 import 'package:blastapp/ViewModel/card_viewmodel.dart';
 import 'package:blastapp/blastwidget/blast_password_complexity.dart';
 import 'package:blastmodel/blastattribute.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BlastAttributeEditDialogs {
   static Future<void> showEditHeaderDialog(BuildContext context, BlastAttribute attribute, CardViewModel vm) {

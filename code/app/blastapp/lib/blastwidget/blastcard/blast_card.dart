@@ -1,7 +1,7 @@
 import 'package:blastapp/blastwidget/blast_card_icon.dart';
 import 'package:blastapp/blastwidget/blast_widgetfactory.dart';
 import 'package:blastapp/blastwidget/blastcard/blast_card_base.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:humanizer/humanizer.dart';
 
 class BlastCardItem extends BlastCardBase {

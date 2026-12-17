@@ -4,7 +4,7 @@ import 'package:blastapp/blastwidget/blast_password_complexity.dart';
 import 'package:blastmodel/blastattribute.dart';
 import 'package:blastmodel/blastattributetype.dart';
 import 'package:blastmodel/blastcard.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum _PopulateResult { next, prev, ok, cancel }
 

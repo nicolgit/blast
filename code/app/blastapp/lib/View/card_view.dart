@@ -6,6 +6,7 @@ import 'package:blastapp/blastwidget/blast_widgetfactory.dart';
 import 'package:blastapp/blastwidget/blast_attribute_row.dart';
 import 'package:blastapp/blastwidget/file_changed_banner.dart';
 import 'package:blastapp/blastwidget/blast_edit_button.dart';
+import 'package:blastapp/blastwidget/blast_featured_area.dart';
 import 'package:blastapp/helpers/blast_attribute_edit_dialogs.dart';
 import 'package:blastapp/helpers/delete_card_helper.dart';
 import 'package:blastapp/helpers/notes_input_dialog.dart';
@@ -16,7 +17,7 @@ import 'package:blastapp/blastwidget/blast_card_icon.dart';
 import 'package:blastmodel/blastattribute.dart';
 import 'package:blastmodel/blastattributetype.dart';
 import 'package:blastmodel/blastcard.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:humanizer/humanizer.dart';
 import 'package:provider/provider.dart';
@@ -177,6 +178,21 @@ class _CardViewState extends State<CardView> {
                 ),
                 const SizedBox(height: 12),
                 _rowOfTags(vm.currentCard.tags, vm),
+                BlastFeaturedArea(
+                  editMode: vm.editMode,
+                  visible: vm.currentCard.featured?.visible == true,
+                  style: vm.currentCard.featured?.style,
+                  rowNames: vm.featuredRowNames,
+                  selectedRow: vm.featuredRowName,
+                  value: vm.featuredError == null
+                      ? vm.featuredAttribute?.value
+                      : null,
+                  error: vm.featuredError,
+                  onVisibleChanged: vm.updateFeaturedVisible,
+                  onStyleChanged: vm.updateFeaturedStyle,
+                  onRowChanged: vm.updateFeaturedRow,
+                  onRendered: vm.featuredContentRendered,
+                ),
                 const SizedBox(height: 12),
                 FutureBuilder<List<BlastAttribute>>(
                     future: vm.getRows(),
@@ -213,15 +229,13 @@ class _CardViewState extends State<CardView> {
           openUrl: vm.openUrl,
           editMode: vm.editMode,
           editField: (attribute) async {
+            final wasFeaturedRow = identical(vm.featuredAttribute, attribute);
             final saved = await context.router.push<bool>(
               FieldEditRoute(attribute: attribute),
             );
             if (mounted && saved == true) {
-              if (attribute.type == BlastAttributeType.typeHeader) {
-                vm.updateAttributeName(attribute, attribute.name);
-              } else {
-                vm.updateAttributeValue(attribute, attribute.value);
-              }
+              vm.updateAttributeName(attribute, attribute.name,
+                  wasFeaturedRow: wasFeaturedRow);
             }
           },
           deleteField: (attribute) {

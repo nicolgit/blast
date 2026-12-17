@@ -5,7 +5,7 @@ import 'package:blastmodel/blastdocument.dart';
 import 'package:blastmodel/blastfile.dart';
 import 'package:blastmodel/currentfile_service.dart';
 import 'package:blastmodel/settings_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CreatePasswordViewModel extends ChangeNotifier {
   BuildContext context;
@@ -58,12 +58,8 @@ class CreatePasswordViewModel extends ChangeNotifier {
       context.router.maybePop(true);
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to create file: ${e.toString()}'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed to create file: ${e.toString()}'), backgroundColor: Colors.red));
     }
   }
 
@@ -72,17 +68,17 @@ class CreatePasswordViewModel extends ChangeNotifier {
       await _createFile();
 
       if (!context.mounted) return;
-      context.router.push(const ImporterRoute()).then((value) => {
-            if (context.mounted) {context.router.maybePop(true)}
-          });
+      context.router
+          .push(const ImporterRoute())
+          .then(
+            (value) => {
+              if (context.mounted) {context.router.maybePop(true)},
+            },
+          );
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to create file: ${e.toString()}'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed to create file: ${e.toString()}'), backgroundColor: Colors.red));
     }
   }
 
@@ -103,22 +99,21 @@ class CreatePasswordViewModel extends ChangeNotifier {
     String filePath = path.isEmpty ? filename : "$path/$filename";
     //String fullFileUrl = "${await CurrentFileService().cloud!.rootpath}$filePath.blast";
 
-    final file = BlastFile(
-      cloudId: CurrentFileService().cloud!.id,
-      fileName: filename,
-      fileUrl: filePath,
-    );
+    final file = BlastFile(cloudId: CurrentFileService().cloud!.id, fileName: filename, fileUrl: filePath);
 
     CurrentFileService().currentFileInfo = file;
 
     CurrentFileService().newPassword(password);
     CurrentFileService().currentFileDocument = BlastDocument();
     CurrentFileService().currentFileJsonString = CurrentFileService().currentFileDocument.toString();
-    CurrentFileService().currentFileEncrypted =
-        CurrentFileService().encodeFile(CurrentFileService().currentFileJsonString!);
+    CurrentFileService().currentFileEncrypted = CurrentFileService().encodeFile(
+      CurrentFileService().currentFileJsonString!,
+    );
 
-    final CloudFile cf =
-        await CurrentFileService().cloud!.createFile(file.fileUrl, CurrentFileService().currentFileEncrypted!);
+    final CloudFile cf = await CurrentFileService().cloud!.createFile(
+      file.fileUrl,
+      CurrentFileService().currentFileEncrypted!,
+    );
 
     CurrentFileService().currentFileInfo!.lastModified = cf.lastModified;
     file.fileUrl = cf.id;

@@ -1,28 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
-enum GeneratorTypes {
-  guid,
-  text,
-  numeric,
-  wikiword;
-}
+enum GeneratorTypes { guid, text, numeric, wikiword }
 
-enum Status {
-  running,
-  terminating,
-  terminated;
-}
+enum Status { running, terminating, terminated }
 
 class PasswordGeneratorViewModel extends ChangeNotifier {
   final BuildContext context;
-  GeneratorTypes _generatorType =
-      GeneratorTypes.wikiword; // Default to WikiWord
+  GeneratorTypes _generatorType = GeneratorTypes.wikiword; // Default to WikiWord
   Status _status = Status.terminated;
   Timer? _backgroundTimer;
   bool _isDisposed = false;
@@ -58,14 +49,14 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
 
   // Get available languages for the UI
   Map<String, String> get availableLanguages => {
-        'en': 'English',
-        'it': 'Italian',
-        'fr': 'French',
-        'de': 'German',
-        'es': 'Spanish',
-        'pt': 'Portuguese',
-        'nl': 'Dutch',
-      };
+    'en': 'English',
+    'it': 'Italian',
+    'fr': 'French',
+    'de': 'German',
+    'es': 'Spanish',
+    'pt': 'Portuguese',
+    'nl': 'Dutch',
+  };
 
   void setGeneratorType(GeneratorTypes type) {
     if (_generatorType != type) {
@@ -113,8 +104,7 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
     final chars = '0123456789abcdef';
 
     String generateSegment(int length) {
-      return List.generate(length, (_) => chars[random.nextInt(chars.length)])
-          .join();
+      return List.generate(length, (_) => chars[random.nextInt(chars.length)]).join();
     }
 
     return '${generateSegment(8)}-${generateSegment(4)}-${generateSegment(4)}-${generateSegment(4)}-${generateSegment(12)}';
@@ -224,11 +214,9 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
       }
 
       if (numberAtBegin) {
-        password +=
-            numberText + (separator.isEmpty ? '' : separator) + wordsText;
+        password += numberText + (separator.isEmpty ? '' : separator) + wordsText;
       } else {
-        password +=
-            wordsText + (separator.isEmpty ? '' : separator) + numberText;
+        password += wordsText + (separator.isEmpty ? '' : separator) + numberText;
       }
 
       if (!specialAtBegin) {
@@ -249,7 +237,8 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
       String languageEntityId = _languageMap[language] ?? 'Q1860';
 
       // Construct SPARQL query for random lexical entries
-      String sparqlQuery = '''
+      String sparqlQuery =
+          '''
         SELECT ?lemma ?lemmaLabel
         WHERE {
           ?lemma a ontolex:LexicalEntry ;
@@ -261,15 +250,13 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
       ''';
 
       // Construct the SPARQL endpoint URL with query parameter
-      final url = Uri.https('query.wikidata.org', '/sparql', {
-        'query': sparqlQuery,
-      });
+      final url = Uri.https('query.wikidata.org', '/sparql', {'query': sparqlQuery});
 
       // Make the HTTP request with proper headers
-      final response = await http.get(url, headers: {
-        'Accept': 'application/sparql-results+json',
-        'User-Agent': 'BlastApp/1.0 (password generator)',
-      });
+      final response = await http.get(
+        url,
+        headers: {'Accept': 'application/sparql-results+json', 'User-Agent': 'BlastApp/1.0 (password generator)'},
+      );
 
       if (response.statusCode == 200) {
         // Parse the JSON response
@@ -279,8 +266,7 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
         // Extract lemmas and clean them for use as words
         List<String> words = [];
         for (var binding in bindings) {
-          if (binding['lemmaLabel'] != null &&
-              binding['lemmaLabel']['value'] != null) {
+          if (binding['lemmaLabel'] != null && binding['lemmaLabel']['value'] != null) {
             String lemma = binding['lemmaLabel']['value'] as String;
 
             // Clean the lemma - remove special characters, spaces, etc.
@@ -300,8 +286,7 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
 
         return words;
       } else {
-        debugPrint(
-            'Wikidata SPARQL API error: ${response.statusCode} - ${response.body}');
+        debugPrint('Wikidata SPARQL API error: ${response.statusCode} - ${response.body}');
         // Throw exception if API fails
         throw Exception('Unable to connect to query.wikidata.org');
       }
@@ -377,7 +362,7 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
       'ü': 'u',
       'ý': 'y',
       'þ': 'th',
-      'ÿ': 'y'
+      'ÿ': 'y',
     };
 
     String result = text;
@@ -393,7 +378,8 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
       _words = await _wikiPopulate(_selectedLanguage, 50);
       _wikiError = null; // Clear error on success
       debugPrint(
-          'Successfully populated ${_words.length} words from Wikidata SPARQL API (language: $_selectedLanguage)');
+        'Successfully populated ${_words.length} words from Wikidata SPARQL API (language: $_selectedLanguage)',
+      );
     } catch (e) {
       debugPrint('Failed to populate words from API: $e');
       if (!_isDisposed) {
@@ -408,8 +394,7 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
   void _startBackgroundProcess() {
     _status = Status.running;
 
-    _backgroundTimer =
-        Timer.periodic(const Duration(milliseconds: 500), (timer) async {
+    _backgroundTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) async {
       if (_status != Status.running) {
         timer.cancel();
         _status = Status.terminated;
@@ -461,12 +446,8 @@ class PasswordGeneratorViewModel extends ChangeNotifier {
 
   void copyToClipboard() {
     Clipboard.setData(ClipboardData(text: _password));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Password copied to clipboard'),
-        duration: Duration(seconds: 2),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Password copied to clipboard'), duration: Duration(seconds: 2)));
   }
 
   void closeCommand() {

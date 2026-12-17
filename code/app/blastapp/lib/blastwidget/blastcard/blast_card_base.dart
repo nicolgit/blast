@@ -1,5 +1,5 @@
 import 'package:blastmodel/blastcard.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract class BlastCardBase extends StatelessWidget {
   static double get childAspectRatio => throw UnimplementedError(

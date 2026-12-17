@@ -6,7 +6,7 @@ import 'package:blastmodel/currentfile_service.dart';
 import 'package:blastmodel/exceptions.dart';
 import 'package:blastmodel/settings_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:biometric_storage/biometric_storage.dart';
 
 enum PasswordType { password, recoveryKey }

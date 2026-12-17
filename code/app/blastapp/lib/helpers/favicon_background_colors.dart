@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Theme-aware canvases derived from straight (not premultiplied) RGBA pixels.
 class FaviconBackgroundColors {

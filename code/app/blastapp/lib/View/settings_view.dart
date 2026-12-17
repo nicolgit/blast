@@ -3,7 +3,7 @@ import 'package:blastapp/ViewModel/settings_viewmodel.dart';
 import 'package:blastapp/main.dart';
 import 'package:blastapp/blastwidget/blast_setting_switch.dart';
 import 'package:blastmodel/settings_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()

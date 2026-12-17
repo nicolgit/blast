@@ -88,6 +88,56 @@ The \"Cards\" is an array of objects, each representing a unique \"Card\". Each 
 
 - \"UsedCounter\": An integer representing the number of times the card has been used.
 
+- \"Featured\": An optional, nullable object configuring the content displayed
+  directly between the card's tags and fields. It is omitted when null; cards
+  without this property remain valid and do not display featured content.
+  - \"Visible\": An optional, nullable boolean. Only `true` enables display in
+    read mode.
+  - \"Style\": An optional, nullable integer enum:
+    - 0 - off
+    - 1 - Code 128 barcode
+    - 2 - QR code with the BLAST logo
+    - 3 - enlarged bold text
+    Missing, null, or unknown style values are treated as off.
+  - \"Rows\": An optional, nullable array of strings referencing card fields by
+    their exact `Name`, not by their `Value`. Only the first element is displayed;
+    additional elements are preserved for future use. The current `Value` of the
+    first matching card row, in card order, is rendered. Duplicate names therefore
+    resolve to the first occurrence, and reordering duplicates can change the
+    displayed content. Only text and URL fields with nonblank names are eligible;
+    if the first match is a password or header, it is rejected rather than
+    replaced by a later match.
+
+  Example:
+
+  ```json
+  "Featured": {
+    "Visible": true,
+    "Style": 2,
+    "Rows": ["Card Number"]
+  }
+  ```
+
+  New credit cards feature `Card Number` as visible text (`Style` 3). New fidelity
+  cards feature `Card Number` as a visible Code 128 barcode (`Style` 1). Other
+  card templates leave `Featured` null; existing cards are unchanged.
+  Cards added through scanning feature the scanned `Card Number` as a QR code
+  (`Style` 2) for QR scans, or a Code 128 barcode (`Style` 1) for other formats.
+  The first manual activation sets
+  `Visible` to true and `Style` to 2, without selecting a field. Disabling display
+  preserves the style and selection; edit mode still shows a configured preview.
+  Renaming the resolved row updates the reference. Deleting it clears the first
+  selection without promoting subsequent references (an empty first string
+  preserves any remaining elements). Missing fields, empty values, forbidden
+  types, and encoding errors produce a message instead of alternative content.
+
+  Successfully displaying featured content in read mode counts as one card use
+  per opening, shared with the existing field actions; previews and errors do not.
+
+  This optional addition does not change the file header or JSON version.
+  Older clients can read the card but may discard `Featured` when saving it
+  again with their older model.
+
 ## 6.0 References
 
 1. AES algorithm: <https://en.wikipedia.org/wiki/Advanced_Encryption_Standard>

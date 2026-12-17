@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:blastmodel/settings_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // https://dev.to/aseemwangoo/using-mvvm-in-flutter-2022-11bg
 class EulaViewModel extends ChangeNotifier {

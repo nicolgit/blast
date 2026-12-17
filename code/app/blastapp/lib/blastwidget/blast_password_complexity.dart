@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BlastPasswordComplexity extends StatelessWidget {
   const BlastPasswordComplexity({super.key, required this.currentPassword, this.showLabel = false});

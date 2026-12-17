@@ -17,7 +17,10 @@ BlastCard _$BlastCardFromJson(Map<String, dynamic> json) => BlastCard()
   ..tags = (json['Tags'] as List<dynamic>).map((e) => e as String).toList()
   ..rows = (json['Rows'] as List<dynamic>)
       .map((e) => BlastAttribute.fromJson(e as Map<String, dynamic>))
-      .toList();
+      .toList()
+  ..featured = json['Featured'] == null
+      ? null
+      : BlastFeaturedContent.fromJson(json['Featured'] as Map<String, dynamic>);
 
 Map<String, dynamic> _$BlastCardToJson(BlastCard instance) => <String, dynamic>{
   'Id': instance.id,
@@ -29,4 +32,5 @@ Map<String, dynamic> _$BlastCardToJson(BlastCard instance) => <String, dynamic>{
   'UsedCounter': instance.usedCounter,
   'Tags': instance.tags,
   'Rows': instance.rows.map((e) => e.toJson()).toList(),
+  'Featured': ?instance.featured?.toJson(),
 };

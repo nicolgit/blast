@@ -5,11 +5,10 @@ import 'package:window_manager/window_manager.dart';
 
 class BlastDesktopWindowMobile extends BlastDesktopWindow {
   @override
-  void setMinWindowSize() async {
+  void setMinWindowSize() {
     if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-      await windowManager.ensureInitialized();
-      
-      windowManager.setMinimumSize(const Size(350, 350));
+      final window = WindowManager.instance.getCurrent()!;
+      window.minimumSize = const Size(350, 350).toNative();
     }
   }
 }

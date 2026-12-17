@@ -19,14 +19,14 @@ class ImporterViewModel extends ChangeNotifier {
   }
 
   Future importBlastCommand() async {
-    FilePickerResult? result = await FilePicker.pickFiles();
+    final result = await FilePicker.pickFiles();
 
-    if (result != null && result.files.isNotEmpty) {
+    if (result.isNotEmpty) {
       if (kIsWeb) {
-        final fileBytes = result.files.first.bytes;
-        fileService.currentFileJsonString = utf8.decode(fileBytes!);
+        final fileBytes = await result.first.readAsBytes();
+        fileService.currentFileJsonString = utf8.decode(fileBytes);
       } else {
-        File file = File(result.files.single.path!);
+        File file = File(result.single.path!);
         fileService.currentFileJsonString = file.readAsStringSync();
       }
 
@@ -41,16 +41,16 @@ class ImporterViewModel extends ChangeNotifier {
   }
 
   Future<void> importKeepassXMLCommand() async {
-    FilePickerResult? result = await FilePicker.pickFiles();
+    final result = await FilePicker.pickFiles();
 
-    if (result != null && result.files.isNotEmpty) {
+    if (result.isNotEmpty) {
       String xmlString = '';
 
       if (kIsWeb) {
-        final fileBytes = result.files.first.bytes;
-        xmlString = utf8.decode(fileBytes!);
+        final fileBytes = await result.first.readAsBytes();
+        xmlString = utf8.decode(fileBytes);
       } else {
-        File file = File(result.files.single.path!);
+        File file = File(result.single.path!);
         xmlString = file.readAsStringSync();
       }
 
@@ -61,16 +61,16 @@ class ImporterViewModel extends ChangeNotifier {
   }
 
   Future<void> importPwsafeXMLCommand() async {
-    FilePickerResult? result = await FilePicker.pickFiles();
+    final result = await FilePicker.pickFiles();
 
-    if (result != null && result.files.isNotEmpty) {
+    if (result.isNotEmpty) {
       String xmlString = '';
 
       if (kIsWeb) {
-        final fileBytes = result.files.first.bytes;
-        xmlString = utf8.decode(fileBytes!);
+        final fileBytes = await result.first.readAsBytes();
+        xmlString = utf8.decode(fileBytes);
       } else {
-        File file = File(result.files.single.path!);
+        File file = File(result.single.path!);
         xmlString = file.readAsStringSync();
       }
 
@@ -81,16 +81,16 @@ class ImporterViewModel extends ChangeNotifier {
   }
 
   Future<void> importCsvCommand() async {
-    FilePickerResult? result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['csv']);
+    final result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['csv']);
 
-    if (result != null && result.files.isNotEmpty) {
+    if (result.isNotEmpty) {
       String csvString = '';
 
       if (kIsWeb) {
-        final fileBytes = result.files.first.bytes;
-        csvString = utf8.decode(fileBytes!);
+        final fileBytes = await result.first.readAsBytes();
+        csvString = utf8.decode(fileBytes);
       } else {
-        File file = File(result.files.single.path!);
+        File file = File(result.single.path!);
         csvString = file.readAsStringSync();
       }
 

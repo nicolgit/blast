@@ -11,19 +11,24 @@ class Win32RegisterMobile extends Win32Register {
     String appPath = Platform.resolvedExecutable;
 
     String protocolRegKey = 'Software\\Classes\\$scheme';
-    const RegistryValue protocolRegValue = RegistryValue.string(
-      'URL Protocol',
-      '',
-    );
+    const RegistryValue protocolRegValue = RegistryValue.string('');
     String protocolCmdRegKey = 'shell\\open\\command';
     RegistryValue protocolCmdRegValue = RegistryValue.string(
-      '',
       '"$appPath" "%1"',
     );
 
-    final regKey = Registry.currentUser.createKey(protocolRegKey);
-    regKey.createValue(protocolRegValue);
-    regKey.createKey(protocolCmdRegKey).createValue(protocolCmdRegValue);
+    final regKey = CURRENT_USER.create(protocolRegKey);
+    try {
+      regKey.setValue('URL Protocol', protocolRegValue);
+      final commandKey = regKey.create(protocolCmdRegKey);
+      try {
+        commandKey.setValue('', protocolCmdRegValue);
+      } finally {
+        commandKey.close();
+      }
+    } finally {
+      regKey.close();
+    }
   }
 }
 

@@ -124,6 +124,11 @@ Blast does **not** protect against:
 
 Requires Flutter 3.50.0 or newer (Dart 3.14.0 or newer). CI uses Flutter 3.50.3.
 
+Android builds use Gradle 9.5.0, Android Gradle Plugin 9.3.1, and Kotlin 2.4.20,
+aligned with the Flutter 3.50.3 template. JDK 17 or newer is required.
+Keep `android.builtInKotlin=false` and `android.newDsl=false` while
+`flutter_platform_alert` still applies the legacy Kotlin Gradle plugin.
+
 ```bash
 cd code/app/blastapp
 flutter pub get

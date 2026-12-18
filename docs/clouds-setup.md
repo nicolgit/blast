@@ -10,26 +10,37 @@ browser. Its file and folder picker methods are not yet implemented.
 
 1. Create a project in [Google Cloud](https://console.cloud.google.com/).
 2. Enable both the Google Drive API and the Google Picker API.
-3. Configure the OAuth consent screen in **Google Auth platform**, including
-   the application information, audience and test users as appropriate.
-4. Configure the `https://www.googleapis.com/auth/drive.file` scope. This
-   provides access to files created by or explicitly selected for Blast,
-   not all files in the user's Drive. A folder grant must not be assumed to
-   grant access to every file inside it.
+   - console.cloud.google.com > APIs a & Services > Enable API
+      
+      - Google Drive API > enable
+      - Google Picker API > enable
+3. Configure the OAuth consent screen in **Google Auth platform**
+     - console.cloud.google.com > APIs a & Services > oauth consent screen > get started
+       - App Name: `Blast`
+       - user support email: `xxx`
+       - Audience: `external`
+4. Configure  scope:
+      - console.cloud.google.com > APIs a & Services > Data Access > Add scope > `https://www.googleapis.com/auth/drive.file` 
 5. Create OAuth client IDs for the platforms being distributed:
-   - Web application: configure authorized JavaScript origins for each web
-     deployment and local development origin.
-   - Desktop app: use the supported native OAuth redirect for the application.
-   - Android: register the application package name and signing certificate
-     SHA-1 fingerprints for the builds that will be tested or distributed.
-   - iOS: register the application bundle ID and configure the native
-     authorization callback for the client.
-   - macOS: configure the client and callback appropriate to the native
-     authorization implementation.
+   - console.cloud.google.com > APIs a & Services > Credentials > Oauth Client ID
+     - Web application: configure authorized JavaScript origins for each web
+       deployment and local development origin.
+     - Desktop app: use the supported native OAuth redirect for the application.
+     - Android: register the application package name and signing certificate
+       SHA-1 fingerprints for the builds that will be tested or distributed.
+     - iOS: register the application bundle ID and configure the native
+       authorization callback for the client.
+     - macOS: configure the client and callback appropriate to the native
+       authorization implementation.
 6. For the web Picker, create an API key restricted to the Google Picker API
    and to the relevant website origins, including `https://docs.google.com/*`
    as required by Google's Picker documentation. Note the project number,
    used as the Picker app ID.
+   - console.cloud.google.com > APIs a & Services > Library > Google Picker API > Enable poi Create Credentials
+   - Application Restrictions
+     - websites
+       - `https://docs.google.com/*`
+       - `https://blast.duckiesfarm.com/*`
 7. Check Google's consent-screen publishing, test-user and verification
    requirements before distributing the app. Do not commit credentials or
    user tokens to the repository.
